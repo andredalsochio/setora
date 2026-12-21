@@ -1,49 +1,61 @@
 # Padel Score
 
-A Flutter app that tracks padel scores and player pairings for each set.
+Track a padel match even when partners change between sets. Each set keeps its own score and lineup, so a match summary can show who played together and who sat out.
 
-## Overview
+**Flutter · Dart · Provider · GoRouter · Supabase**
 
-Players can switch partners between sets. Padel Score records each lineup alongside the score so you can look back at a match and see who played together in every set.
+[Match screen](lib/features/games/register/view/register_game_screen.dart) · [Scoring rules](lib/features/games/register/helpers/validators.dart) · [Save logic](lib/features/games/register/viewmodels/register_game_view_model.dart)
 
-## Features
+## A five-player match
 
-- Record matches and scores.
-- Choose the player pairings for each set.
-- Review the full match or individual sets.
-- Save a match and all its sets in a single database transaction.
+Four people play at a time. With five registered players, one sits out each set. For example, the same match can include these two lineups.
 
-## Tech stack
+| Set | Team A | Team B | Resting | Score |
+| --- | --- | --- | --- | --- |
+| 1 | Ana & Bruno | Clara & Diego | Elisa | 6–3 |
+| 2 | Ana & Elisa | Bruno & Clara | Diego | 7–5 |
 
-- Flutter and Dart 3.9+
-- Provider for state management and GoRouter for navigation
-- Supabase and Shared Preferences
+The [lineup validator](lib/features/games/register/helpers/validators.dart) checks for two players per team and rejects duplicate players. A separate score check determines when a set can end.
+
+## How a match is stored
+
+```mermaid
+flowchart LR
+  G[games] --> P[game_players]
+  G --> S[score_sets]
+  S --> L[score_set_players]
+  P --> L
+```
+
+The match roster and the lineup for a specific set answer different questions. The roster records who joined the game. Each set records team assignments and resting players.
+
+The registration view model calls the Supabase function `save_game_with_sets` with `game_id` and `sets`. If the call fails, the client falls back to sequential writes and updates the game status. The fallback does not guarantee an atomic save.
 
 ## Getting started
 
-Install the Flutter SDK and set up a Supabase project. Add your Supabase credentials using the project’s configuration files. Never commit private keys.
+Use Flutter with Dart 3.9.2 or later in the 3.x series. Run commands from the repository root.
+
+1. Prepare a Supabase project with Auth and the schema expected by the [data services](lib/features/games/register/services). The repository does not include a complete database migration. An empty Supabase project is insufficient for the match workflow.
+2. Keep the JSON asset at `assets/config/app_config.json` in place. The [configuration loader](lib/core/config/app_config.dart) reads it before applying command-line overrides.
+3. Supply your project URL and client-side anonymous key. Never include a service-role key in the app.
 
 ```bash
 flutter pub get
-flutter run
+flutter run \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=YOUR_CLIENT_KEY
 ```
 
-Run static analysis and automated tests.
+## Verification
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-## Data storage
+The [starter widget test](test/widget_test.dart) checks a counter rather than the scoring workflow. To check scoring manually, try a 6–5 score, then 7–5. The first should keep the set open and the second should allow it to finish.
 
-The `public.score_set_players` table records the lineup for each match and set. The Supabase remote procedure `public.save_game_with_sets` saves the match and its sets in one transaction. If any part fails, the database rolls back the entire operation.
+## Next steps
 
-## Project structure
-
-```text
-lib/                # Application code
-assets/config/      # Configuration and resources
-test/               # Automated tests
-android/ ios/ web/  # Supported platforms
-```
+- Add database migrations and a small sample roster for local setup.
+- Test tie-breaks, player rotation and recovery from interrupted saves.
