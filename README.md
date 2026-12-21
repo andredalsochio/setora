@@ -1,61 +1,49 @@
 # Padel Score
 
-Aplicativo Flutter para registrar partidas de padel, placares e formações de jogadores por set.
+A Flutter app that tracks padel scores and player pairings for each set.
 
-## Visão geral
+## Overview
 
-O app acompanha a partida desde a definição dos jogadores até o registro dos sets. A composição de cada set fica explícita, permitindo consultar o placar e preservar o contexto de quem jogou em cada momento.
+Players can switch partners between sets. Padel Score records each lineup alongside the score so you can look back at a match and see who played together in every set.
 
-## Destaques
+## Features
 
-- Registro de partidas e placares.
-- Definição da composição dos jogadores por set.
-- Resumo da partida e dos sets.
-- Estado da aplicação organizado com Provider.
-- Navegação declarativa com GoRouter.
-- Persistência transacional no Supabase por meio da RPC `save_game_with_sets`.
-- Testes automatizados para apoiar a evolução da lógica.
+- Record matches and scores.
+- Choose the player pairings for each set.
+- Review the full match or individual sets.
+- Save a match and all its sets in a single database transaction.
 
-## Stack
+## Tech stack
 
-- Flutter
-- Dart 3.9+
-- Supabase
-- Provider
-- GoRouter
-- Shared Preferences
+- Flutter and Dart 3.9+
+- Provider for state management and GoRouter for navigation
+- Supabase and Shared Preferences
 
-## Como executar
+## Getting started
 
-Pré-requisitos: Flutter SDK instalado e um projeto Supabase configurado para a aplicação.
+Install the Flutter SDK and set up a Supabase project. Add your Supabase credentials using the project’s configuration files. Never commit private keys.
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Para validar o projeto:
+Run static analysis and automated tests.
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-Configure as credenciais do Supabase conforme os arquivos de configuração do projeto. Não versionar chaves privadas.
+## Data storage
 
-## Persistência
+The `public.score_set_players` table records the lineup for each match and set. The Supabase remote procedure `public.save_game_with_sets` saves the match and its sets in one transaction. If any part fails, the database rolls back the entire operation.
 
-A aplicação usa a tabela `public.score_set_players` para armazenar a escalação por jogo e set. A RPC `public.save_game_with_sets` concentra o salvamento do jogo e de seus sets em uma operação transacional.
-
-## Estrutura
+## Project structure
 
 ```text
-lib/              # Código da aplicação
-assets/config/    # Configurações e recursos
-test/             # Testes
-android/ ios/ web/ # Plataformas suportadas
+lib/                # Application code
+assets/config/      # Configuration and resources
+test/               # Automated tests
+android/ ios/ web/  # Supported platforms
 ```
-
-## Contexto
-
-Projeto público de portfólio que explora desenvolvimento mobile, modelagem de dados e persistência transacional em um produto de placar para partidas de padel.
