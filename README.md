@@ -1,6 +1,6 @@
-# Padel Score
+# ![](docs/setora.svg) Setora
 
-Track a padel match even when partners change between sets. Each set keeps its own score and lineup, so a match summary can show who played together and who sat out.
+Five players, one court. Setora tracks a padel match as partners rotate between sets. The match summary shows the score, both pairs and who sat out for each set.
 
 **Flutter · Dart · Provider · GoRouter · Supabase**
 
